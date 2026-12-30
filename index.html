@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0" />
+  <title>웹툰 뷰어</title>
+  <style>
+    :root {
+      --bg-color: #141416;
+      --bar-bg: rgba(20, 20, 22, 0.92);
+      --text-color: #f1f1f3;
+      --border-color: rgba(255, 255, 255, 0.1);
+      --accent-color: #00dc64;
+      --viewer-width: 720px; /* PC 표준 크기 고정 */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* 상단 읽기 진행률 바 */
+    .progress-bar-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: transparent;
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-color);
+      transition: width 0.08s linear;
+    }
+
+    /* 웹툰 메인 컨테이너 */
+    .viewer-container {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* 실제 웹툰 이미지가 들어가는 영역 */
+    .webtoon-strip {
+      width: 100%;
+      max-width: var(--viewer-width);
+      display: flex;
+      flex-direction: column;
+      gap: 0; /* 이미지 사이 간격 0 */
+      background: #000;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .webtoon-strip img {
+      display: block; /* 인라인 이미지 하단 미세 여백 제거 */
+      width: 100%;
+      height: auto;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* 맨 위로 이동 버튼 */
+    .top-scroll-btn {
+      position: fixed;
+      right: 20px;
+      bottom: 24px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--bar-bg);
+      color: var(--text-color);
+      border: 1px solid var(--border-color);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.2s ease;
+      z-index: 800;
+    }
+
+    .top-scroll-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .top-scroll-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    /* 모바일 환경 최적화 (화면 폭 768px 이하) */
+    @media (max-width: 768px) {
+      .webtoon-strip {
+        max-width: 100%;
+        box-shadow: none;
+      }
+
+      .top-scroll-btn {
+        right: 14px;
+        bottom: 18px;
+        width: 40px;
+        height: 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 읽기 진행률 바 -->
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <!-- 웹툰 본문 영역 -->
+  <main class="viewer-container">
+    <div class="webtoon-strip">
+      <img
+        src="https://pub-361887c201474be4910b7eba9102b585.r2.dev/TS.webp"
+        alt="웹툰 1컷"
+        loading="eager"
+      />
+      <img
+        src="https://pub-361887c201474be4910b7eba9102b585.r2.dev/TSTS.webp"
+        alt="웹툰 2컷"
+        loading="eager"
+      />
+    </div>
+  </main>
+
+  <!-- 맨 위로 이동 버튼 -->
+  <button class="top-scroll-btn" id="topScrollBtn" aria-label="맨 위로">TOP</button>
+
+  <script>
+    const progressBar = document.getElementById('progressBar');
+    const topScrollBtn = document.getElementById('topScrollBtn');
+
+    // 스크롤 시 읽기 진행률 업데이트 및 TOP 버튼 표시
+    window.addEventListener('scroll', () => {
+      const currentScrollY = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? Math.min((currentScrollY / docHeight) * 100, 100) : 0;
+
+      progressBar.style.width = `${progress}%`;
+
+      if (currentScrollY > 300) {
+        topScrollBtn.classList.add('visible');
+      } else {
+        topScrollBtn.classList.remove('visible');
+      }
+    }, { passive: true });
+
+    // TOP 버튼 클릭 시 맨 위로 이동
+    topScrollBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>
